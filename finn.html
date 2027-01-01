@@ -29,6 +29,46 @@
     .footer{padding:28px 0 42px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;color:#88857d;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase}.footer a{color:var(--lime)}
     @media(max-width:800px){.section-head{grid-template-columns:1fr;gap:14px}.arch-row{grid-template-columns:repeat(2,minmax(0,1fr))}.arch-row.fourth{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.step{min-height:150px}}
     @media(max-width:560px){.wrap{width:calc(100% - 34px)}.topbar{height:62px}.toplinks{gap:12px;font-size:9px}.toplinks a:not(.back){display:none}.hero{padding:70px 0 55px}.hero h1{font-size:clamp(59px,16vw,82px)}.lede{font-size:15px}.meta-row{gap:18px}.section{padding:62px 0}.grid2,.feature-list,.limit-grid,.links-grid{grid-template-columns:1fr}.arch-row{grid-template-columns:1fr}.node{min-height:0}.node:after{left:22px}.pipeline{grid-template-columns:1fr}.step{min-height:0}.decision-table{display:block;overflow-x:auto;white-space:normal}.footer{display:block;line-height:2.1}}
+
+    .hero{padding-bottom:44px}
+    .hero:after{z-index:0}
+    .hero>*{position:relative;z-index:1}
+    .hero h1{max-width:980px}
+    .lede{max-width:760px}
+    .product-hero{margin-top:48px;position:relative;z-index:1}
+    .visual-label{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:13px;color:#aaa69e;font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+    .visual-label strong{color:var(--lime);font-weight:500}
+    .browser-frame{border:1px solid #45464a;background:#0c0c0e;border-radius:12px;padding:9px;box-shadow:0 32px 90px #000b,0 0 0 1px #ffffff08;overflow:hidden}
+    .browser-bar{height:27px;display:flex;align-items:center;gap:6px;padding:0 9px 8px;color:#777;font:8px var(--mono);letter-spacing:.08em}
+    .browser-bar i{width:6px;height:6px;border-radius:50%;background:#515156;display:block}
+    .browser-bar span{margin-left:auto;margin-right:auto;transform:translateX(-18px)}
+    .browser-frame img{display:block;width:100%;height:auto;border-radius:5px;border:1px solid #2c2d30}
+    .product-caption{display:flex;justify-content:space-between;gap:18px;padding:13px 3px 0;color:#99958c;font-size:10px;line-height:1.6}
+    .product-caption b{color:#e9e4d9;font-weight:600}
+    .visual-showcase{padding-top:65px}
+    .visual-showcase .section-head{margin-bottom:27px}
+    .screen-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:15px;align-items:start}
+    .screen-card{background:#101012;border:1px solid #303034;border-radius:10px;padding:10px;min-width:0;box-shadow:0 18px 48px #0005}
+    .screen-card img{display:block;width:100%;height:auto;border-radius:5px;border:1px solid #2b2b2e;background:#171719}
+    .screen-card .screen-meta{display:flex;justify-content:space-between;gap:12px;padding:13px 5px 3px;align-items:flex-start}
+    .screen-meta b{font-size:11px;color:#f0ece3}
+    .screen-meta span{font:9px var(--mono);color:var(--lime);letter-spacing:.08em;text-transform:uppercase;text-align:right}
+    .screen-stack{display:grid;gap:15px}
+    .screen-card.mobile-shot{max-width:360px;margin:0 auto}
+    .screen-card.mobile-shot img{max-height:590px;object-fit:cover;object-position:top}
+    .visual-note{margin-top:15px;color:#8e8b83;font-size:10px;line-height:1.7}
+    .section{position:relative}
+    .section-head h2{max-width:720px}
+    .panel,.node,.step,.feature,.limit,.resource{transition:transform .22s ease,border-color .22s ease,background .22s ease}
+    .panel:hover,.node:hover,.step:hover,.feature:hover,.resource:hover{transform:translateY(-3px);border-color:#646a43}
+    .node{background:linear-gradient(145deg,#17191a,#101112);box-shadow:inset 0 1px #ffffff08}
+    .panel{box-shadow:inset 0 1px #ffffff06}
+    .callout{border-radius:0 6px 6px 0}
+    .hero-actions .btn{backdrop-filter:blur(8px)}
+    @media(max-width:800px){.screen-grid{grid-template-columns:1fr}.screen-stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.screen-card.mobile-shot{max-width:100%}}
+    @media(max-width:560px){.product-hero{margin-top:32px}.browser-frame{padding:6px;border-radius:8px}.browser-bar{height:22px}.product-caption{display:block}.product-caption span{display:block;margin-top:4px}.screen-stack{grid-template-columns:1fr}.screen-card.mobile-shot{max-width:310px}.visual-showcase{padding-top:50px}.visual-label{font-size:8px}}
+    @media(prefers-reduced-motion:reduce){.panel,.node,.step,.feature,.limit,.resource{transition:none!important}}
+
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
   </style>
 </head>
@@ -46,6 +86,15 @@
       <div class="meta-item"><small>Backend</small><strong>FastAPI · Python</strong></div>
       <div class="meta-item"><small>Research store</small><strong>JSON manifests + PDF files</strong></div>
       <div class="meta-item"><small>Model layer</small><strong>Optional server-side LLM</strong></div>
+
+    <div class="product-hero">
+      <div class="visual-label"><strong>FINN / LIVE PRODUCT INTERFACE</strong><span>01 — DAILY INTELLIGENCE</span></div>
+      <div class="browser-frame">
+        <div class="browser-bar"><i></i><i></i><i></i><span>finn.ai / home</span></div>
+        <img src="https://raw.githubusercontent.com/mukeshsiyol/Finn.Ai/main/docs/screenshots/home-intelligence-desktop.png" alt="FINN desktop home screen showing the Daily Intelligence workspace" loading="eager" fetchpriority="high">
+      </div>
+      <div class="product-caption"><b>The actual FINN interface</b><span>Product screenshot from the project repository · desktop viewport</span></div>
+    </div>
     </div>
   </section>
 
@@ -56,6 +105,28 @@
       <article class="panel"><div class="num">THE DESIGN PRINCIPLE</div><h3>Evidence before interpretation</h3><p>Keep source facts, deterministic calculations and model interpretation distinct. Missing data should remain missing; a model response should not be allowed to manufacture a source reference or imply that an unavailable provider succeeded.</p></article>
     </div>
     <div class="callout">Scope note: FINN is an engineering prototype, not investment advice, a broker, or a production portfolio-accounting service. Market data can be delayed or incomplete.</div>
+  </div></section>
+
+
+  <section class="section visual-showcase"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">02 / Product in focus</div><h2>Not a concept mockup.<br><em>The working interface.</em></h2></div><p>These are browser captures from the FINN repository. They show the actual Home, Research and Alerts screens at desktop and mobile viewport sizes.</p></div>
+    <div class="screen-grid">
+      <article class="screen-card">
+        <img src="https://raw.githubusercontent.com/mukeshsiyol/Finn.Ai/main/docs/screenshots/research-workspace-ask-desktop.png" alt="FINN Research workspace with an Ask FINN question and retrieved source evidence" loading="lazy">
+        <div class="screen-meta"><b>Research / Ask FINN</b><span>02 — Evidence workflow</span></div>
+      </article>
+      <div class="screen-stack">
+        <article class="screen-card">
+          <img src="https://raw.githubusercontent.com/mukeshsiyol/Finn.Ai/main/docs/screenshots/alerts-desktop.png" alt="FINN Alerts screen with announcement and market intelligence feed" loading="lazy">
+          <div class="screen-meta"><b>Alerts & intelligence</b><span>03 — Monitoring</span></div>
+        </article>
+        <article class="screen-card mobile-shot">
+          <img src="https://raw.githubusercontent.com/mukeshsiyol/Finn.Ai/main/docs/screenshots/research-workspace-ask-mobile.png" alt="FINN Ask FINN research workflow on a mobile viewport" loading="lazy">
+          <div class="screen-meta"><b>Research on mobile</b><span>04 — Responsive UI</span></div>
+        </article>
+      </div>
+    </div>
+    <p class="visual-note">Screenshots are captured product states, not live data embedded in this portfolio page. Market values and provider availability may differ from the current demo.</p>
   </div></section>
 
   <section class="section" id="architecture"><div class="wrap">
