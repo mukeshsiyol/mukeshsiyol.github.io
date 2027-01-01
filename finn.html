@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0b">
+  <meta name="description" content="FINN is an evidence-first investment intelligence prototype for Indian listed companies. Explore its research pipeline, source verification, architecture, trade-offs and limitations.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="FINN — Evidence-first Investment Intelligence">
+  <meta property="og:description" content="A technical case study of source discovery, page-aware PDF retrieval, citation checks and investment research workflows.">
+  <meta property="og:url" content="https://mukeshsiyol.github.io/finn.html">
+  <title>FINN — Evidence-first Investment Intelligence | Mukesh Kumar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#0a0a0b;--panel:#111113;--panel2:#171719;--line:#2b2b2e;--ink:#f2eee4;--muted:#aaa69e;--lime:#d6f66a;--orange:#f58b62;--blue:#bfc9ff;--mono:"DM Mono",monospace;--sans:"DM Sans",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--sans)}a{color:inherit;text-decoration:none}a:hover{color:var(--lime)}a:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:4px}.wrap{width:min(1120px,calc(100% - 48px));margin:auto}
+    .topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;position:sticky;top:0;background:#0a0a0beF;backdrop-filter:blur(14px);z-index:5}.topinner{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.03em}.mark{width:31px;height:31px;display:grid;place-items:center;border:1px solid var(--lime);color:var(--lime);font:10px var(--mono);transform:rotate(-6deg)}.brand small{display:block;color:var(--muted);font:9px var(--mono);letter-spacing:.12em}.toplinks{display:flex;gap:22px;align-items:center;color:#c5c0b6;font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em}.toplinks .back{color:var(--lime)}
+    .hero{padding:94px 0 70px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:480px;height:480px;border:1px solid #d6f66a22;border-radius:50%;right:-140px;top:-180px;box-shadow:0 0 0 55px #d6f66a08,0 0 0 110px #d6f66a05;pointer-events:none}.eyebrow,.kicker{font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}.eyebrow:before{content:"";display:inline-block;width:7px;height:7px;background:var(--lime);border-radius:50%;margin:0 10px 1px 0;box-shadow:0 0 12px #d6f66a88}.hero h1{font:clamp(64px,10vw,118px)/.86 var(--serif);letter-spacing:-.045em;font-weight:400;max-width:850px;margin:28px 0}.hero h1 em{color:var(--lime);font-weight:400}.lede{max-width:700px;color:var(--muted);font-size:17px;line-height:1.8}.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid #55555a;border-radius:5px;font-size:11px;font-weight:700;transition:transform .2s,border-color .2s}.btn:hover{transform:translateY(-2px);border-color:var(--lime)}.btn.primary{background:var(--lime);color:#101108;border-color:var(--lime)}.meta-row{display:flex;gap:30px;flex-wrap:wrap;margin-top:52px;padding-top:22px;border-top:1px solid var(--line)}.meta-item small{display:block;color:var(--orange);font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase}.meta-item strong{display:block;margin-top:5px;font-size:12px;font-weight:500;color:#e9e4d9}
+    .section{padding:78px 0;border-top:1px solid var(--line)}.section-head{display:grid;grid-template-columns:1fr minmax(260px,.65fr);align-items:end;gap:30px;margin-bottom:34px}.section-head h2{font:clamp(40px,6vw,66px)/.92 var(--serif);font-weight:400;letter-spacing:-.035em;margin:13px 0 0}.section-head h2 em{color:var(--blue);font-weight:400}.section-head p{color:var(--muted);font-size:13px;line-height:1.85;margin:0}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:var(--panel);border:1px solid var(--line);padding:23px;border-radius:8px}.panel h3{font-size:17px;letter-spacing:-.03em;margin:0 0 9px}.panel p{font-size:12px;color:var(--muted);line-height:1.8;margin:0}.panel .num{font:10px var(--mono);color:var(--lime);letter-spacing:.12em;margin-bottom:17px}.callout{border-left:2px solid var(--lime);padding:12px 16px;background:#d6f66a0a;color:#d6d1c7;font-size:12px;line-height:1.8;margin-top:18px}
+    .architecture{display:grid;gap:12px}.arch-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.node{position:relative;min-height:120px;padding:17px 15px;background:linear-gradient(145deg,#17191a,#101112);border:1px solid #393b39;border-radius:7px}.node:after{content:"";position:absolute;left:50%;bottom:-13px;height:12px;border-left:1px solid #d6f66a77}.node:last-child:after{display:none}.node small{display:block;color:var(--orange);font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px}.node b{display:block;font-size:13px;line-height:1.3}.node span{display:block;color:var(--muted);font-size:10px;line-height:1.55;margin-top:7px}.arch-arrow{text-align:center;color:var(--lime);font:16px var(--mono);height:15px}.arch-row.fourth{grid-template-columns:repeat(3,minmax(0,1fr))}.arch-caption{font:9px var(--mono);letter-spacing:.1em;color:#85837c;text-transform:uppercase;margin:5px 0 0}
+    .pipeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:step}.step{counter-increment:step;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:18px 15px;min-height:185px}.step:before{content:"0" counter(step);display:block;color:var(--lime);font:10px var(--mono);margin-bottom:17px}.step h3{font-size:13px;margin:0 0 8px}.step p{font-size:11px;color:var(--muted);line-height:1.75;margin:0}
+    .feature-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:7px}.feature-icon{width:32px;height:32px;display:grid;place-items:center;border:1px solid #d6f66a66;color:var(--lime);font:10px var(--mono)}.feature h3{font-size:13px;margin:0 0 5px}.feature p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+    .codebox{background:#0d0e0f;border:1px solid #333538;border-radius:8px;overflow:hidden}.codehead{padding:12px 15px;border-bottom:1px solid #ffffff16;display:flex;justify-content:space-between;gap:12px;color:#aaa79f;font:9px var(--mono);letter-spacing:.08em}.codehead span:last-child{color:var(--lime)}pre{margin:0;padding:19px;overflow:auto;color:#d7d3c8;font:11px/1.8 var(--mono)}.code-note{padding:0 19px 17px;color:#8e8b83;font-size:10px;line-height:1.7}
+    .decision-table{width:100%;border-collapse:collapse;font-size:11px}.decision-table th{text-align:left;color:var(--orange);font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:12px;border-bottom:1px solid #ffffff24}.decision-table td{padding:14px 12px;vertical-align:top;border-bottom:1px solid #ffffff12;color:var(--muted);line-height:1.75}.decision-table td:first-child{color:var(--ink);font-weight:600;width:23%}
+    .limit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.limit{padding:18px;border:1px solid #6d493b66;background:#f58b6208;border-radius:7px}.limit b{display:block;font-size:12px;margin-bottom:6px;color:#f0d6c9}.limit p{font-size:11px;color:var(--muted);line-height:1.7;margin:0}
+    .links-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.resource{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:11px}.resource span{color:var(--muted);font-size:10px}.resource b{color:var(--lime);font:12px var(--mono)}
+    .footer{padding:28px 0 42px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;color:#88857d;font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase}.footer a{color:var(--lime)}
+    @media(max-width:800px){.section-head{grid-template-columns:1fr;gap:14px}.arch-row{grid-template-columns:repeat(2,minmax(0,1fr))}.arch-row.fourth{grid-template-columns:1fr}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.step{min-height:150px}}
+    @media(max-width:560px){.wrap{width:calc(100% - 34px)}.topbar{height:62px}.toplinks{gap:12px;font-size:9px}.toplinks a:not(.back){display:none}.hero{padding:70px 0 55px}.hero h1{font-size:clamp(59px,16vw,82px)}.lede{font-size:15px}.meta-row{gap:18px}.section{padding:62px 0}.grid2,.feature-list,.limit-grid,.links-grid{grid-template-columns:1fr}.arch-row{grid-template-columns:1fr}.node{min-height:0}.node:after{left:22px}.pipeline{grid-template-columns:1fr}.step{min-height:0}.decision-table{display:block;overflow-x:auto;white-space:normal}.footer{display:block;line-height:2.1}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topinner"><a class="brand" href="index.html"><span class="mark">MK</span><span>MUKESH KUMAR<small>BUILDER / ENGINEER</small></span></a><nav class="toplinks" aria-label="Case study navigation"><a href="#architecture">Architecture</a><a href="#research">Research engine</a><a href="#tradeoffs">Trade-offs</a><a class="back" href="index.html#work">← Portfolio</a></nav></div></header>
+<main>
+  <section class="hero wrap">
+    <div class="eyebrow">FLAGSHIP PROJECT / AI + FINANCIAL RESEARCH</div>
+    <h1>Research you can<br><em>trace to the source.</em></h1>
+    <p class="lede">FINN is a mobile-first investment intelligence prototype for Indian listed companies. It combines market and filing monitoring with a research workspace that retrieves evidence from selected primary-source PDFs, then checks whether generated answers point back to the right document and page.</p>
+    <div class="hero-actions"><a class="btn primary" href="https://finn-ai-bhj4.onrender.com/" target="_blank" rel="noopener noreferrer">Explore FINN demo ↗</a><a class="btn" href="https://github.com/mukeshsiyol/Finn.Ai" target="_blank" rel="noopener noreferrer">View source repository ↗</a><a class="btn" href="index.html#work">Back to selected work</a></div>
+    <div class="meta-row">
+      <div class="meta-item"><small>Product shape</small><strong>Mobile-first web prototype</strong></div>
+      <div class="meta-item"><small>Frontend</small><strong>React · TypeScript · Vite</strong></div>
+      <div class="meta-item"><small>Backend</small><strong>FastAPI · Python</strong></div>
+      <div class="meta-item"><small>Research store</small><strong>JSON manifests + PDF files</strong></div>
+      <div class="meta-item"><small>Model layer</small><strong>Optional server-side LLM</strong></div>
+    </div>
+  </section>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">01 / Problem framing</div><h2>Financial research is<br><em>an evidence problem.</em></h2></div><p>Investors need to move from a market event or a question to the original filing, the relevant passage, and the exact period being discussed. A fluent answer is not useful if its source cannot be inspected.</p></div>
+    <div class="grid2">
+      <article class="panel"><div class="num">THE PRODUCT IDEA</div><h3>Two complementary research modes</h3><p><b>Push:</b> surface filings and market signals for companies being monitored. <b>Pull:</b> let a user investigate a company or ask a question against selected primary-source documents. The two modes meet in a company-centred research workspace.</p></article>
+      <article class="panel"><div class="num">THE DESIGN PRINCIPLE</div><h3>Evidence before interpretation</h3><p>Keep source facts, deterministic calculations and model interpretation distinct. Missing data should remain missing; a model response should not be allowed to manufacture a source reference or imply that an unavailable provider succeeded.</p></article>
+    </div>
+    <div class="callout">Scope note: FINN is an engineering prototype, not investment advice, a broker, or a production portfolio-accounting service. Market data can be delayed or incomplete.</div>
+  </div></section>
+
+  <section class="section" id="architecture"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">02 / System architecture</div><h2>One product.<br><em>Two intelligence paths.</em></h2></div><p>The React application talks to a FastAPI service. Push monitoring and Pull research have separate data paths, while sharing company context and the same application shell.</p></div>
+    <div class="architecture" role="img" aria-label="FINN architecture: React TypeScript Vite frontend calls FastAPI. Push path reads Yahoo Finance and NSE announcements, applies deterministic signal rules, stores alerts and briefings. Pull path discovers reviewed issuer sources, requires explicit selection, imports validated PDFs, extracts page text, ranks evidence with BM25, optionally calls a server-side LLM, then verifies citations.">
+      <div class="arch-row">
+        <div class="node"><small>Client</small><b>React + TypeScript + Vite</b><span>Home · Alerts · Research · Portfolio</span></div>
+        <div class="node"><small>API boundary</small><b>FastAPI application</b><span>Typed request models and same-origin /api routes</span></div>
+        <div class="node"><small>Shared context</small><b>Issuer + document metadata</b><span>Canonical company identity, ticker, period and source scope</span></div>
+        <div class="node"><small>Persistence</small><b>JSON + PDF files</b><span>Manifests, evidence, alerts, briefings and uploads</span></div>
+      </div>
+      <div class="arch-arrow">↓ &nbsp; split into independent paths &nbsp; ↓</div>
+      <div class="arch-row">
+        <div class="node"><small>Push / inputs</small><b>Yahoo Finance + NSE</b><span>Daily market history and company announcements</span></div>
+        <div class="node"><small>Push / rules</small><b>Deterministic signal processing</b><span>Completed-session price / volume rules and filing classification</span></div>
+        <div class="node"><small>Push / output</small><b>Alerts + briefings</b><span>Persisted history, source links, caveats and provider status</span></div>
+        <div class="node"><small>Pull / discovery</small><b>Reviewed issuer sources</b><span>NSE and selected investor-relations adapters; user chooses a candidate</span></div>
+      </div>
+      <div class="arch-arrow">↓ &nbsp; selected document enters the research pipeline &nbsp; ↓</div>
+      <div class="arch-row fourth">
+        <div class="node"><small>Ingestion</small><b>Validated PDF import</b><span>Approved host policy, bounded HTTPS redirects, size checks and SHA-256 identity</span></div>
+        <div class="node"><small>Retrieval</small><b>Page-aware extraction + BM25</b><span>Text/table chunks preserve original PDF page and document metadata</span></div>
+        <div class="node"><small>Answer</small><b>Optional LLM + citation gate</b><span>Retrieved excerpts only; invalid output is retried once, then withheld</span></div>
+      </div>
+      <p class="arch-caption">Logical architecture derived from the current repository. This is not a deployment topology or a claim of distributed infrastructure.</p>
+    </div>
+  </div></section>
+
+  <section class="section" id="research"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">03 / Ask FINN research engine</div><h2>From PDF pages<br><em>to inspectable answers.</em></h2></div><p>The core engineering challenge is maintaining provenance across ingestion, retrieval and generation. Each returned evidence item carries the identity of its source document and its original one-based PDF page.</p></div>
+    <div class="pipeline">
+      <article class="step"><h3>Discover & select</h3><p>Resolve a company through the issuer registry. Search reviewed providers and require an explicit user selection before an import begins.</p></article>
+      <article class="step"><h3>Validate & store</h3><p>Re-check issuer and host policy, download through bounded HTTPS handling, validate the PDF, compute SHA-256 and update the document manifest.</p></article>
+      <article class="step"><h3>Extract & chunk</h3><p>Use pypdf page extraction. Preserve layout gaps for likely table columns; split narrative into bounded overlapping chunks and keep page metadata.</p></article>
+      <article class="step"><h3>Rank evidence</h3><p>Apply lexical BM25-style scoring across chunks, add company / ticker / document metadata signals, then diversify selected pages across documents.</p></article>
+      <article class="step"><h3>Generate & verify</h3><p>Optionally ask a server-side LLM to answer from retrieved passages. Check source IDs, document mapping, page bounds, citations, figures and lexical support.</p></article>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <article class="panel"><div class="num">RETRIEVAL DETAILS</div><h3>Lexical ranking, not vector search</h3><p>Current retrieval is a deterministic BM25-style lexical ranker over page chunks. Query terms are normalized, common stopwords are removed, inverse document frequency and term frequency contribute to scores, and company metadata adds a relevance signal. Results are aggregated by source page and capped per document for diversity.</p></article>
+      <article class="panel"><div class="num">PROVENANCE CONTRACT</div><h3>Source identity travels with every excerpt</h3><p>Evidence records include source ID, document ID, company, ticker, filename, document type, reporting period, page and excerpt. The verifier resolves the document against the manifest and checks the cited page against the actual stored PDF.</p></article>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">04 / Citation verification</div><h2>Fail closed when<br><em>the evidence breaks.</em></h2></div><p>The model is not treated as the source of truth. The verification layer checks the shape and traceability of generated claims before returning a grounded answer.</p></div>
+    <div class="grid2">
+      <div class="codebox"><div class="codehead"><span>backend/app/services/research/engine.py</span><span>VERIFICATION FLOW</span></div><pre><code>verification = verify_generated_claims(
+    answer,
+    sources,
+    "S"
+)
+
+if verification["status"] == "withheld":
+    # Retry once with explicit failure reasons.
+    # If verification still fails, withhold synthesis.
+    return evidence_only_response</code></pre><div class="code-note">Conceptual excerpt of the implemented control flow; response assembly is handled by the API layer.</div></div>
+      <article class="panel"><div class="num">WHAT THE GATE CHECKS</div><h3>Structural and heuristic checks</h3><p>It rejects missing or duplicate evidence IDs, references to unknown documents, metadata mismatches, missing or out-of-range PDF pages, uncited factual lines and explicit numeric claims not present in the cited excerpts. It also uses lexical overlap as a weak support signal.</p><div class="callout">Important: lexical overlap is heuristic. It does not prove semantic entailment, detect every misleading paraphrase, or establish that a cited passage logically supports a claim.</div></article>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">05 / Research workspace</div><h2>Beyond one<br><em>chat interface.</em></h2></div><p>The Research area is a company-centred workspace with distinct workflows. It does not pretend every value is automatically extracted by an LLM.</p></div>
+    <div class="feature-list">
+      <article class="feature"><div class="feature-icon">Q</div><div><h3>Ask FINN</h3><p>Retrieve pages from one selected PDF or across a company's indexed sources. Return evidence and citations; use optional model synthesis or a labelled extractive path when no provider is enabled.</p></div></article>
+      <article class="feature"><div class="feature-icon">F</div><div><h3>Financials</h3><p>Compare entered Revenue, EBITDA, PBT and PAT records by period, unit, statement basis and reported / adjusted type. QoQ and YoY comparisons require compatible saved records.</p></div></article>
+      <article class="feature"><div class="feature-icon">C</div><div><h3>Commitments</h3><p>Store cited management guidance and compare it with compatible reported actuals when available. Guidance and most actual values are user-entered and checked.</p></div></article>
+      <article class="feature"><div class="feature-icon">B</div><div><h3>Bull / Bear</h3><p>Build a balanced evidence-linked review from stored financial evidence and indexed source pages. Output quality depends on source coverage and optional model configuration.</p></div></article>
+      <article class="feature"><div class="feature-icon">S</div><div><h3>Sources</h3><p>Search reviewed public-source providers, inspect candidates, explicitly select an import, or upload a PDF manually. Manage, replace, re-index and remove documents.</p></div></article>
+      <article class="feature"><div class="feature-icon">A</div><div><h3>Alerts & Daily Intelligence</h3><p>Combine NSE announcement signals and available market history with deterministic rules, persisted alert history and request-driven briefings. Provider status and caveats remain visible.</p></div></article>
+    </div>
+  </div></section>
+
+  <section class="section" id="tradeoffs"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">06 / Engineering trade-offs</div><h2>Make the boundary<br><em>visible.</em></h2></div><p>The current implementation favors inspectability and a small operational footprint over sophisticated retrieval infrastructure or multi-user durability.</p></div>
+    <div class="panel" style="padding:0;overflow:hidden">
+      <table class="decision-table">
+        <thead><tr><th>Decision</th><th>Why this approach</th><th>Cost / limitation</th></tr></thead>
+        <tbody>
+          <tr><td>BM25-style lexical retrieval</td><td>Deterministic, local and inspectable; no embedding service or vector database is required for the current prototype.</td><td>Paraphrases and conceptually related wording can be missed. No semantic/vector retrieval is implemented.</td></tr>
+          <tr><td>LLM is optional</td><td>The product can still return labelled extractive evidence without a configured model provider.</td><td>Extractive output is not model synthesis; provider latency, availability and cost remain external dependencies.</td></tr>
+          <tr><td>Heuristic citation gate</td><td>Catch broken source IDs, page references, unsupported numbers and obvious low-overlap claims before displaying synthesis.</td><td>Text overlap is not semantic entailment. A verified status is not a guarantee that every interpretation is correct.</td></tr>
+          <tr><td>JSON + PDF persistence</td><td>Simple prototype storage that keeps document manifests and evidence inspectable.</td><td>Not a durable multi-user database. Render free-instance storage is ephemeral; process-local locks do not coordinate multiple workers.</td></tr>
+          <tr><td>Manual financial evidence</td><td>Every saved figure and guidance item can retain a document, page and excerpt reference.</td><td>Quarterly financials and commitments are generally entered by a user; arbitrary filing tables and guidance are not automatically parsed and validated.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">07 / Current limitations</div><h2>What this prototype<br><em>does not claim.</em></h2></div><p>These boundaries are part of the engineering story. They should remain visible in a demo and in any technical discussion of the system.</p></div>
+    <div class="limit-grid">
+      <article class="limit"><b>No authentication</b><p>No user accounts or session middleware are configured. The running instance's backend file data is shared at the application level.</p></article>
+      <article class="limit"><b>Ephemeral hosted storage</b><p>The Render free plan may sleep and its filesystem is ephemeral. Uploaded PDFs and JSON state can be lost when the instance is replaced or redeployed without persistent storage.</p></article>
+      <article class="limit"><b>PDF text extraction only</b><p>Selectable-text PDFs are supported. OCR for scanned/image-only PDFs is not included; partially scanned documents may yield incomplete text.</p></article>
+      <article class="limit"><b>Limited source coverage</b><p>Filing ingestion is NSE-oriented. BSE discovery is reported unavailable until an authorized structured provider is established; reviewed IR adapters cover selected issuers rather than arbitrary domains.</p></article>
+      <article class="limit"><b>Best-effort market data</b><p>Daily prices use Yahoo Finance via yfinance, not a licensed exchange feed. Data can be delayed, incomplete or unavailable.</p></article>
+      <article class="limit"><b>Prototype orchestration</b><p>Briefings are user-triggered. Import jobs use FastAPI background tasks and JSON status files, not a durable distributed queue.</p></article>
+      <article class="limit"><b>Heuristic signal scoring</b><p>Filing categories and importance are prototype rules, not calibrated investment materiality scores. Price/volume coincidence is not treated as causality.</p></article>
+      <article class="limit"><b>Not financial advice</b><p>FINN is an engineering demonstration. It is not a broker, investment adviser, or production portfolio-accounting system.</p></article>
+    </div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head"><div><div class="kicker">08 / Source code & evidence</div><h2>Inspect the<br><em>implementation.</em></h2></div><p>These links point to the actual repository files and engineering notes used to document this case study.</p></div>
+    <div class="links-grid">
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai" target="_blank" rel="noopener noreferrer"><span><strong>Source repository</strong><br>Application and project documentation</span><b>↗</b></a>
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai/blob/main/backend/app/services/research/engine.py" target="_blank" rel="noopener noreferrer"><span><strong>Research engine</strong><br>Generation and citation verification</span><b>↗</b></a>
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai/blob/main/backend/app/services/research/documents.py" target="_blank" rel="noopener noreferrer"><span><strong>Document pipeline</strong><br>PDF extraction, chunking and retrieval</span><b>↗</b></a>
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai/blob/main/backend/app/services/research/import_service.py" target="_blank" rel="noopener noreferrer"><span><strong>Import orchestration</strong><br>Candidate selection and PDF validation</span><b>↗</b></a>
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai/blob/main/backend/app/services/research/financials.py" target="_blank" rel="noopener noreferrer"><span><strong>Financial evidence ledger</strong><br>Figures, guidance and comparisons</span><b>↗</b></a>
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai/blob/main/backend/tests/test_research_retrieval.py" target="_blank" rel="noopener noreferrer"><span><strong>Retrieval tests</strong><br>Company scope, pages and table layout</span><b>↗</b></a>
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai/blob/main/docs/research-phase1-validation.md" target="_blank" rel="noopener noreferrer"><span><strong>Reliability validation notes</strong><br>Milestone-specific checks and caveats</span><b>↗</b></a>
+      <a class="resource" href="https://github.com/mukeshsiyol/Finn.Ai/blob/main/docs/research-architecture-assessment.md" target="_blank" rel="noopener noreferrer"><span><strong>Architecture assessment</strong><br>Current state and design trade-offs</span><b>↗</b></a>
+    </div>
+    <div class="callout">The validation report records milestone-specific test and live-provider checks. Those historical results are not presented here as a guarantee about the current hosted deployment.</div>
+  </div></section>
+</main>
+<footer class="wrap footer"><span>© 2027 Mukesh Kumar · FINN technical case study</span><a href="index.html#work">Return to portfolio ↑</a></footer>
+</body>
+</html>
